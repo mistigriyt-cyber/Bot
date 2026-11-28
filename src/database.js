@@ -1,12 +1,42 @@
-const Database = require('better-sqlite3');
 const fs = require('fs');
 const path = require('path');
 
 const dir = path.join(__dirname, '..', 'data');
 fs.mkdirSync(dir, { recursive: true });
+const file = path.join(dir, 'bot.db');
 
-const db = new Database(path.join(dir, 'bot.db'));
-db.pragma('journal_mode = WAL');
+/**
+ * Moteur SQLite : better-sqlite3 si disponible (rapide), sinon le module intégré
+ * à Node (node:sqlite, Node >= 22.5) — aucune compilation nécessaire.
+ * Les deux exposent la même API pour ce que fait ce fichier.
+ */
+function openDatabase() {
+  let firstError;
+  try {
+    const Database = require('better-sqlite3');
+    const d = new Database(file);
+    d.pragma('journal_mode = WAL');
+    return d;
+  } catch (e) {
+    firstError = e;
+  }
+  try {
+    const { DatabaseSync } = require('node:sqlite');
+    const d = new DatabaseSync(file);
+    d.exec('PRAGMA journal_mode = WAL');
+    console.warn('ℹ️  better-sqlite3 indisponible, utilisation de node:sqlite (intégré à Node).');
+    return d;
+  } catch {
+    throw new Error(
+      `Impossible d'ouvrir la base SQLite.\n` +
+        `- better-sqlite3 a échoué : ${firstError.message.split('\n')[0]}\n` +
+        `- node:sqlite est indisponible (Node ${process.version}, il faut Node 22.5 ou plus récent).\n` +
+        `→ Solution : choisis Node 22 (ou plus récent) dans les paramètres de ton hébergeur.`,
+    );
+  }
+}
+
+const db = openDatabase();
 
 const DEFAULT_PREFIX = process.env.DEFAULT_PREFIX || '!';
 

@@ -78,7 +78,20 @@ src/
 
 **Ajouter une commande** : crée `src/commands/<catégorie>/macommande.js` exportant `{ name, aliases, description, usage, permissions, execute(message, args, client, settings) }` — elle est chargée automatiquement.
 
+## Dépannage
+
+Si le bot plante au démarrage, l'erreur est affichée dans la console **et** enregistrée dans `crash.log` (le processus reste actif pour que la console ne se ferme pas).
+
+| Erreur | Solution |
+|---|---|
+| `Used disallowed intents` | Active *Server Members Intent* et *Message Content Intent* dans le portail développeur Discord |
+| `DISCORD_TOKEN manquant` / token invalide | Ajoute la variable `DISCORD_TOKEN` chez ton hébergeur (ou dans `.env`) et régénère le token si besoin |
+| `Cannot find module …` | Lance `npm install` (ou active l'installation automatique chez l'hébergeur) |
+| `Impossible d'ouvrir la base SQLite` | Choisis **Node 22 ou plus** chez ton hébergeur : le bot utilise alors le SQLite intégré, sans compilation |
+
 ## Hébergement
+
+**Node 22 ou plus recommandé** : `better-sqlite3` (optionnel) n'est alors plus nécessaire, le bot utilise `node:sqlite` intégré.
 
 Toute machine avec Node.js ≥ 18 convient (VPS, Raspberry Pi, Railway, Fly.io…). Conserve le dossier `data/` (la base SQLite) entre les redémarrages. Avec `pm2` : `pm2 start src/index.js --name bot`.
 
